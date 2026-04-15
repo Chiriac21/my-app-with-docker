@@ -1,0 +1,41 @@
+services:
+  server:
+    image: backend-dev
+    build:
+      context: ./backend
+      dockerfile: dev.Dockerfile
+    volumes:
+      - ./backend/:/usr/src/app
+      - backend_node_modules:/usr/src/app/node_modules
+    env_file:
+      - ./backend/.env
+    ports:
+      - 3001:3000
+    container_name: backend-dev
+
+  app:
+    image: frontend-dev
+    build:
+      context: ./frontend
+      dockerfile: dev.Dockerfile
+    volumes:
+      - ./frontend/:/usr/src/app
+      - frontend_node_modules:/usr/src/app/node_modules
+    ports:
+      - 3000:3000
+    container_name: frontend-dev
+
+  nginx:
+    image: nginx:1.29
+    volumes:
+      - ./nginx.dev.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - 8080:80
+    container_name: my-reverse-proxy
+    depends_on:
+      - app
+      - server
+
+volumes:
+  backend_node_modules:
+  frontend_node_modules:
